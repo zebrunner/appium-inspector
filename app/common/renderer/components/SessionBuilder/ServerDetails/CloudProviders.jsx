@@ -9,6 +9,8 @@ import HeadSpinLogo from '../../../assets/images/headspin_logo.svg';
 import KobitonLogo from '../../../assets/images/kobiton_logo.svg';
 import KobitonLogoDark from '../../../assets/images/kobiton_logo_dark.svg';
 import MobitruLogo from '../../../assets/images/mobitru_logo.svg';
+import MozarkLogo from '../../../assets/images/mozark_logo.svg';
+import MozarkLogoDark from '../../../assets/images/mozark_logo_dark.svg';
 import PcloudyLogo from '../../../assets/images/pcloudy_logo.svg';
 import PcloudyLogoDark from '../../../assets/images/pcloudy_logo_dark.svg';
 import PerfectoLogo from '../../../assets/images/perfecto_logo.svg';
@@ -31,6 +33,8 @@ import TVLabsLogo from '../../../assets/images/tvlabs_logo.svg';
 import TVLabsLogoDark from '../../../assets/images/tvlabs_logo_dark.svg';
 import WebmateLogo from '../../../assets/images/webmate_logo.svg';
 import WebmateLogoDark from '../../../assets/images/webmate_logo_dark.svg';
+import ZebrunnerLogoDark from '../../../assets/images/zebrunner_logo_dark.svg';
+import ZebrunnerLogoLight from '../../../assets/images/zebrunner_logo_light.svg';
 import {SERVER_TYPES} from '../../../constants/session-builder.js';
 import {useTheme} from '../../../hooks/use-theme.jsx';
 import ServerTabAstrofarm from './ServerTabAstroFarm.jsx';
@@ -41,6 +45,7 @@ import ServerTabFireflinkDeviceFarm from './ServerTabFireflinkDeviceFarm.jsx';
 import ServerTabHeadspin from './ServerTabHeadspin.jsx';
 import ServerTabKobiton from './ServerTabKobiton.jsx';
 import ServerTabMobitru from './ServerTabMobitru.jsx';
+import ServerTabMozark from './ServerTabMozark.jsx';
 import ServerTabPcloudy from './ServerTabPcloudy.jsx';
 import ServerTabPerfecto from './ServerTabPerfecto.jsx';
 import ServerTabRabbitQA from './ServerTabRabbitqa.jsx';
@@ -53,6 +58,7 @@ import ServerTabTestingbot from './ServerTabTestingbot.jsx';
 import ServerTabTestMuAI from './ServerTabTestMuAI.jsx';
 import ServerTabTVLabs from './ServerTabTVLabs.jsx';
 import ServerTabWebmate from './ServerTabWebmate.jsx';
+import ServerTabZebrunner from './ServerTabZebrunner.jsx';
 
 import styles from './ServerDetails.module.css';
 
@@ -197,7 +203,25 @@ const providers = {
       dark: null,
     },
   },
+  [SERVER_TYPES.MOZARK]: {
+    tab: ServerTabMozark,
+    logos: {
+      light: MozarkLogo,
+      dark: MozarkLogoDark,
+    },
+  },
+  [SERVER_TYPES.ZEBRUNNER]: {
+    tab: ServerTabZebrunner,
+    logos: {
+      light: ZebrunnerLogoLight,
+      dark: ZebrunnerLogoDark,
+    },
+  },
 };
+
+// The Zebrunner build offers only its own cloud provider; the upstream ones stay defined above
+// so that upstream changes merge without conflicts.
+const ENABLED_PROVIDERS = [SERVER_TYPES.ZEBRUNNER];
 
 const ProviderLogo = ({serverType}) => {
   const {isDarkTheme} = useTheme();
@@ -212,7 +236,9 @@ const ProviderLogo = ({serverType}) => {
   return <img src={logo} />;
 };
 
-const CloudProviders = Object.entries(providers).reduce((acc, [serverType, provider]) => {
+const enabledProviders = Object.entries(providers).filter(([serverType]) => ENABLED_PROVIDERS.includes(serverType));
+
+const CloudProviders = enabledProviders.reduce((acc, [serverType, provider]) => {
   const logo = <ProviderLogo serverType={serverType} />;
 
   acc[serverType] = {

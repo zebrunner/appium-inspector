@@ -1,4 +1,5 @@
 import type {ValueOf} from '../types/utility.js';
+import {isObjectValue} from '../utils/common.js';
 import {DRIVERS} from './common.js';
 import type {Driver} from './common.js';
 
@@ -84,7 +85,7 @@ const UIAUTOMATOR2_STRATEGIES: LocatorStrategyMap = {
     docs: 'https://appium.github.io/appium-uiautomator2-driver/latest/guides/uiautomator-locator-strategy/',
   },
   [ALL_STRATEGIES.ANDROID_PREDICATE]: {
-    docs: 'https://appium.github.io/appium-uiautomator2-driver/latest/guides/android-class-chain/#predicate-string-strategy',
+    docs: 'https://appium.github.io/appium-uiautomator2-driver/latest/guides/android-predicate/',
   },
   [ALL_STRATEGIES.ANDROID_CLASS_CHAIN]: {
     docs: 'https://appium.github.io/appium-uiautomator2-driver/latest/guides/android-class-chain/',
@@ -166,3 +167,7 @@ export const DRIVER_STRATEGIES: Partial<Record<Driver, LocatorStrategyMap>> = {
   [DRIVERS.WINDOWS]: WINDOWS_STRATEGIES,
   [DRIVERS.XCUITEST]: XCUITEST_STRATEGIES,
 };
+
+/** Get the native locator strategies of a driver, or undefined if it has none (or is not a known driver) */
+export const getDriverStrategies = (automationName?: string): LocatorStrategyMap | undefined =>
+  isObjectValue(DRIVERS, automationName) ? DRIVER_STRATEGIES[automationName] : undefined;

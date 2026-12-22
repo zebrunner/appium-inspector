@@ -7,3 +7,9 @@ export interface LocatorSearchHistoryEntry {
   strategy: LocatorStrategy;
   selector: string;
 }
+
+/** Selectors suggested for an element, keyed by locator strategy */
+export type SuggestedLocators = Partial<Record<LocatorStrategy, string>>;
+
+/** Ordered locator strategy and selector pairs */
+export type SuggestedLocatorList = [LocatorStrategy, string][];

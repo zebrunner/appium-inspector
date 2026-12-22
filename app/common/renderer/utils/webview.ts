@@ -1,5 +1,8 @@
-import {load} from 'cheerio';
-import type {CheerioOptions} from 'cheerio';
+import {render} from 'dom-serializer';
+import {findAll, removeElement} from 'domutils';
+import {parseDocument} from 'htmlparser2';
+
+const RECT_ATTRS = ['width', 'height', 'x', 'y'];
 
 /**
  * JS code that is executed in the webview to set the needed attributes on the DOM so the source can be used for the
@@ -54,35 +57,27 @@ export function parseHtmlSource(source: string): string {
     return source;
   }
 
-  const $ = load(source, {_useHtmlParser2: true} as CheerioOptions);
+  const dom = parseDocument(source);
 
   // Remove the head and the scripts
-  const head = $('head');
-  head.remove();
-  const scripts = $('script');
-  scripts.remove();
+  findAll((el) => el.name === 'head', dom).forEach(removeElement);
+  findAll((el) => el.name === 'script', dom).forEach(removeElement);
 
   // Clean the source
-  $('*')
+  for (const el of findAll(() => true, dom)) {
     // remove all existing width height or x/y attributes
-    .removeAttr('width')
-    .removeAttr('height')
-    .removeAttr('x')
-    .removeAttr('y')
+    for (const rectAttr of RECT_ATTRS) {
+      delete el.attribs[rectAttr];
+    }
     // remove all `data-appium-inspector-` prefixes so only the width|height|x|y are there
-    .each(function () {
-      const $el = $(this);
+    for (const rectAttr of RECT_ATTRS) {
+      const value = el.attribs[`data-appium-inspector-${rectAttr}`];
+      if (value) {
+        el.attribs[rectAttr] = value;
+        delete el.attribs[`data-appium-inspector-${rectAttr}`];
+      }
+    }
+  }
 
-      ['width', 'height', 'x', 'y'].forEach((rectAttr) => {
-        const value = $el.attr(`data-appium-inspector-${rectAttr}`);
-        if (value) {
-          $el.attr(rectAttr, value);
-
-          /* remove the old attribute */
-          $el.removeAttr(`data-appium-inspector-${rectAttr}`);
-        }
-      });
-    });
-
-  return $.xml();
+  return render(dom, {xmlMode: true});
 }

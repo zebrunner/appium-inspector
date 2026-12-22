@@ -28,5 +28,23 @@ describe('webview-helpers.js', function () {
       </hierarchy>`;
       expect(parseHtmlSource(basicXmlSource)).toEqual(basicXmlSource);
     });
+
+    it('should remove the head and the scripts and keep only the inspector rect attributes', function () {
+      const source =
+        '<html><head><title>T</title><script>head()</script></head>' +
+        '<body><div width="1" x="5" data-appium-inspector-width="10" data-appium-inspector-height="20" ' +
+        'data-appium-inspector-x="0" data-appium-inspector-y="">a &amp; b<script>body()</script></div></body></html>';
+      expect(parseHtmlSource(source)).toEqual(
+        '<html><body><div data-appium-inspector-y="" width="10" height="20" x="0">a &amp; b</div></body></html>',
+      );
+    });
+
+    it('should parse a deeply nested page without overflowing the stack', function () {
+      const depth = 20000;
+      const source = `<html><body>${'<div>'.repeat(depth)}x${'</div>'.repeat(depth)}</body></html>`;
+      expect(parseHtmlSource(source)).toEqual(
+        `<html><body>${'<div>'.repeat(depth)}x${'</div>'.repeat(depth)}</body></html>`,
+      );
+    });
   });
 });
